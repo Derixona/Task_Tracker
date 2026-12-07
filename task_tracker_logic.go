@@ -49,6 +49,7 @@ func loadTasks() ([]Task, error) {
 	return tasks, nil
 }
 
+// saveTasks saves the added task to the task.json file if the file does not exist it create it.
 func saveTasks(tasks []Task) error {
 	data, err := json.MarshalIndent(tasks, "", "   ")
 	if err != nil {
@@ -61,6 +62,7 @@ func saveTasks(tasks []Task) error {
 	return nil
 }
 
+/* generateNextID generate the ID numbers in a formatted pattern with all trailing spaces removed.*/
 func generateNextID(tasks []Task) string {
 
 	maxNumber := 0
@@ -94,7 +96,42 @@ func AddTask(description string) error {
 	newTask := Task{ID: id, Description: strings.TrimSpace(description), Status: "todo", CreatedAt: time.Now(), UpdatedAt: time.Now()}
 
 	tasks = append(tasks, newTask)
+	if err := saveTasks(tasks); err != nil {
+		return err
+	}
+
 	fmt.Printf("Task added successfully (ID:%s)\n", id)
 	return nil
 
+}
+
+/* findTaskIndex check if a specified ID number exist, if it does it returns the ID number if not it returns -1 with an error message */
+func findTaskIndex(tasks []Task, id string) (int, error) {
+
+	for i, task := range tasks {
+		if strings.EqualFold(task.ID, id) {
+			return i, nil
+		}
+
+	}
+	return -1, fmt.Errorf("Task ID %v not found", id)
+}
+
+func UpdateTask(id string, newDescription string) error {
+	tasks, err := loadTasks()
+	if err != nil {
+		return err
+	}
+	if strings.TrimSpace(newDescription) == "" {
+		return errors.New("description can't be empty")
+	}
+	index, err := findTaskIndex(tasks, id)
+	if err != nil {
+		return err
+	}
+
+	tasks[index].Description = strings.TrimSpace(newDescription)
+	tasks[index].UpdatedAt = time.Now()
+	saveTasks(tasks)
+	return nil
 }
