@@ -3,7 +3,9 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -59,11 +61,33 @@ func saveTasks(tasks []Task) error {
 	return nil
 }
 
+func generateNextID(tasks []Task) string {
+
+	maxNumber := 0
+
+	for _, task := range tasks {
+		num := strings.TrimPrefix(task.ID, "TT")
+		strNum, err := strconv.Atoi(num)
+		if err != nil {
+			continue
+		}
+
+		if strNum > maxNumber {
+			maxNumber = strNum
+		}
+	}
+	return fmt.Sprintf("TT%02d", maxNumber+1)
+}
+
 // AddTask takes a task description and add it to the .json file.
 func AddTask(description string) error {
 
 	if strings.TrimSpace(description) == "" {
 		return errors.New("description can't be empty")
+	}
+	tasks, err := loadTasks()
+	if err != nil {
+		return err
 	}
 
 }
