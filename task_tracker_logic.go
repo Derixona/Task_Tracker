@@ -200,6 +200,28 @@ func MarkDone(id string) error {
 
 }
 
-/*• updateTaskStatus(id string, status string) error (private helper used by both Mark functions): Handles the load → find → change status & UpdatedAt → save steps in one place.
+func ListTasks(filterStatus string) error {
+	tasks, err := loadTasks()
+	if err != nil {
+		return err
+	}
 
-• ListTasks(filterStatus string) error: Loads tasks, filters them if filterStatus is "todo", "in-progress", or "done" (or shows all if empty ""), and prints them neatly (plus a friendly message if none match).*/
+	status := strings.ToLower(strings.TrimSpace(filterStatus))
+	if status != "" && status != "todo" && status != "in-progress" && status != "done" {
+		return errors.New("invalid status filter")
+	}
+
+	found := false
+	for _, task := range tasks {
+		if status != "" && task.Status != status {
+			continue
+		}
+		fmt.Printf("[%s] (%s) %s\n", task.ID, task.Status, task.Description)
+		found = true
+
+	}
+	if !found {
+		fmt.Println("No task found!")
+	}
+	return nil
+}
