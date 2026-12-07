@@ -47,6 +47,18 @@ func loadTasks() ([]Task, error) {
 	return tasks, nil
 }
 
+func saveTasks(tasks []Task) error {
+	data, err := json.MarshalIndent(tasks, "", "   ")
+	if err != nil {
+		return err
+	}
+
+	if err := os.WriteFile("task.json", data, 0644); err != nil {
+		return err
+	}
+	return nil
+}
+
 // AddTask takes a task description and add it to the .json file.
 func AddTask(description string) error {
 
