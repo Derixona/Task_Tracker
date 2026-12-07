@@ -133,5 +133,6 @@ func UpdateTask(id string, newDescription string) error {
 	tasks[index].Description = strings.TrimSpace(newDescription)
 	tasks[index].UpdatedAt = time.Now()
 	saveTasks(tasks)
+	fmt.Println("Task updated successfully")
 	return nil
 }
