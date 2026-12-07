@@ -117,6 +117,7 @@ func findTaskIndex(tasks []Task, id string) (int, error) {
 	return -1, fmt.Errorf("Task ID %v not found", id)
 }
 
+// UpdateTask updated a specific task description specified by the ID and a New Description.
 func UpdateTask(id string, newDescription string) error {
 	tasks, err := loadTasks()
 	if err != nil {
@@ -132,7 +133,28 @@ func UpdateTask(id string, newDescription string) error {
 
 	tasks[index].Description = strings.TrimSpace(newDescription)
 	tasks[index].UpdatedAt = time.Now()
-	saveTasks(tasks)
+	if err := saveTasks(tasks); err != nil {
+		fmt.Println(err)
+	}
 	fmt.Println("Task updated successfully")
+	return nil
+}
+
+// DeleteTask a task based on the specified ID
+func DeleteTask(id string) error {
+
+	tasks, err := loadTasks()
+	if err != nil {
+		return err
+	}
+	index, err := findTaskIndex(tasks, id)
+	if err != nil {
+		return err
+	}
+	tasks = append(tasks[:index], tasks[index+1:]...)
+	if err := saveTasks(tasks); err != nil {
+		fmt.Println(err)
+	}
+	fmt.Println("Task deleted successfully")
 	return nil
 }
