@@ -81,13 +81,20 @@ func generateNextID(tasks []Task) string {
 
 // AddTask takes a task description and add it to the .json file.
 func AddTask(description string) error {
-
 	if strings.TrimSpace(description) == "" {
 		return errors.New("description can't be empty")
 	}
+
 	tasks, err := loadTasks()
 	if err != nil {
 		return err
 	}
+
+	id := generateNextID(tasks)
+	newTask := Task{ID: id, Description: strings.TrimSpace(description), Status: "todo", CreatedAt: time.Now(), UpdatedAt: time.Now()}
+
+	tasks = append(tasks, newTask)
+	fmt.Printf("Task added successfully (ID:%s)\n", id)
+	return nil
 
 }
