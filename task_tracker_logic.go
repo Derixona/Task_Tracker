@@ -140,7 +140,7 @@ func UpdateTask(id string, newDescription string) error {
 	return nil
 }
 
-// DeleteTask a task based on the specified ID
+// DeleteTask a task based on the specified ID.
 func DeleteTask(id string) error {
 
 	tasks, err := loadTasks()
@@ -158,3 +158,48 @@ func DeleteTask(id string) error {
 	fmt.Println("Task deleted successfully")
 	return nil
 }
+
+// MarkInProgress changes the status of a tasks to "in-progress" using the ID number.
+func MarkInProgress(id string) error {
+	tasks, err := loadTasks()
+	if err != nil {
+		return err
+	}
+
+	index, err := findTaskIndex(tasks, id)
+	if err != nil {
+		return err
+	}
+
+	tasks[index].Status = "in-progress"
+	tasks[index].UpdatedAt = time.Now()
+	if err := saveTasks(tasks); err != nil {
+		return err
+	}
+	fmt.Printf("Task (ID: %v) status updated successfully\n", id)
+	return nil
+}
+
+// MarkDone changes the status of a tasks to "done" using the ID number.
+func MarkDone(id string) error {
+	tasks, err := loadTasks()
+	if err != nil {
+		return err
+	}
+	index, err := findTaskIndex(tasks, id)
+	if err != nil {
+		return err
+	}
+	tasks[index].Status = "done"
+	tasks[index].UpdatedAt = time.Now()
+	if err := saveTasks(tasks); err != nil {
+		return err
+	}
+	fmt.Printf("Task (ID: %v) status marked [done]\n", id)
+	return nil
+
+}
+
+/*• updateTaskStatus(id string, status string) error (private helper used by both Mark functions): Handles the load → find → change status & UpdatedAt → save steps in one place.
+
+• ListTasks(filterStatus string) error: Loads tasks, filters them if filterStatus is "todo", "in-progress", or "done" (or shows all if empty ""), and prints them neatly (plus a friendly message if none match).*/
