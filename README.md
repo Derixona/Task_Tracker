@@ -1,2 +1,2 @@
-# Task_Tracker
-A Command Line Task Tracker that allows user to manage and track their task 
+# Task Tracker
+A CLI Golang programme that accept user input (todo) based on particular rules and save it in a json file 
